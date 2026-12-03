@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Propulsores Vectoriales — Juego de Descomposición (3.º Secundaria)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuentes Inter y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Configuración de MathJax v3 con renderizado seguro y re-tiposet -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script
+    id="MathJax-script"
+    async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+  ></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    canvas#vectorCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-blue-600 selection:text-white">
+  <!-- Contenedor principal de la aplicación -->
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Barra superior de estado -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 19L19 5M19 5H9M19 5v10" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Propulsores Vectoriales</h1>
+              <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                3.º Secundaria • Física
+              </span>
+            </div>
+            <p class="text-xs text-slate-300">
+              Descomposición y composición vectorial en el plano cartesiano • Puntaje sobre 100 pts
+            </p>
+          </div>
+        </div>
+
+        <div id="headerStats" class="hidden items-center gap-2 sm:gap-3">
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5 text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Ronda</div>
+            <div id="headerRound" class="text-sm font-mono font-bold text-blue-300">1 / 5</div>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5 text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Puntaje</div>
+            <div id="headerScore" class="text-sm font-mono font-bold text-emerald-400">0 / 100</div>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5 text-right hidden sm:block">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Semilla</div>
+            <div id="headerSeed" class="text-sm font-mono font-bold text-amber-300">---</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+      <!-- ===================================================================== -->
+      <!-- PANTALLA 1: REGISTRO INICIAL DEL ESTUDIANTE                          -->
+      <!-- ===================================================================== -->
+      <section id="screenRegistration" class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <div class="mb-6">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+              Registro de Partida
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-3">
+              ¡Bienvenido al Laboratorio de Descomposición Vectorial!
+            </h2>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Completa tus datos para iniciar. Cada partida consta de <strong>4 rondas de descomposición</strong> (20 puntos cada una = 80 pts) y <strong>1 ronda final de composición/comprobación</strong> (20 puntos) para un total de <strong>100 puntos</strong>. Al terminar tendrás una vista clara lista para captura de pantalla.
+            </p>
+          </div>
+
+          <!-- Alerta de validación -->
+          <div id="regError" class="hidden mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm font-medium"></div>
+
+          <form id="registrationForm" class="space-y-4" novalidate>
+            <div>
+              <label for="studentName" class="block text-sm font-semibold text-slate-800 mb-1">
+                Nombre completo <span class="text-rose-600">*</span>
+              </label>
+              <input
+                id="studentName"
+                name="studentName"
+                type="text"
+                required
+                placeholder="Ej.: Camila Quispe Mamani"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="studentCourse" class="block text-sm font-semibold text-slate-800 mb-1">
+                  Curso / Paralelo <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  id="studentCourse"
+                  name="studentCourse"
+                  type="text"
+                  required
+                  placeholder="Ej.: 3.º Secundaria — B"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                />
+              </div>
+
+              <div>
+                <label for="gameSeed" class="block text-sm font-semibold text-slate-800 mb-1">
+                  Semilla o código opcional
+                </label>
+                <div class="flex gap-2">
+                  <input
+                    id="gameSeed"
+                    name="gameSeed"
+                    type="text"
+                    maxlength="24"
+                    placeholder="Automática si va vacío"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                  />
+                  <button
+                    type="button"
+                    id="btnRandomSeed"
+                    title="Generar semilla aleatoria"
+                    class="px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold shrink-0 transition"
+                  >
+                    Azar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Estructura de puntaje -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                Estructura del puntaje (100 puntos)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <div class="bg-white border border-slate-200/80 rounded-lg p-2.5">
+                  <span class="font-bold text-blue-700">Rondas 1 a 4 (Descomposición):</span>
+                  <span class="block text-slate-600 mt-0.5">20 pts c/u (10 pts en X + 10 pts en Y) = <strong>80 pts</strong>.</span>
+                </div>
+                <div class="bg-white border border-slate-200/80 rounded-lg p-2.5">
+                  <span class="font-bold text-emerald-700">Ronda 5 (Composición):</span>
+                  <span class="block text-slate-600 mt-0.5">10 pts módulo + 10 pts ángulo = <strong>20 pts</strong>.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center justify-end">
+              <button
+                type="submit"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm px-6 py-3 shadow-sm transition cursor-pointer"
+              >
+                <span>Comenzar partida</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- PANTALLA 2: JUEGO INTERACTIVO (RONDAS 1 A 5)                          -->
+      <!-- ===================================================================== -->
+      <section id="screenGame" class="hidden space-y-5">
+
+        <!-- Barra de progreso de rondas -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span id="roundBadge" class="inline-block text-xs font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">
+                Ronda 1 de 5 • Descomposición Vectorial
+              </span>
+              <h2 id="roundTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">
+                Descompón el vector en sus ejes X e Y
+              </h2>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-500">Valor de la ronda</div>
+              <div class="text-base font-mono font-extrabold text-slate-900">20 puntos</div>
+            </div>
+          </div>
+
+          <!-- Indicadores de las 5 rondas -->
+          <div id="roundStepper" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- Cuerpo principal del juego -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Columna izquierda: Plano Cartesiano en Canvas 2D -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Plano Cartesiano</span>
+                <span id="canvasStatusTag" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                  Guías X e Y visibles • Valores ocultos
+                </span>
+              </div>
+              <div class="text-[11px] font-mono text-slate-500">
+                Tolerancia: ±0.25 u
+              </div>
+            </div>
+
+            <div class="relative w-full h-80 sm:h-96 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <canvas id="vectorCanvas" aria-label="Plano cartesiano interactivo de vectores"></canvas>
+            </div>
+
+            <!-- Leyenda sin revelar valores antes de responder -->
+            <div id="canvasLegend" class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 font-mono font-semibold text-amber-800">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> Vector dado
+                </span>
+                <span id="legendX" class="inline-flex items-center gap-1.5 font-mono font-semibold text-blue-700">
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Guía en X (ubicación)
+                </span>
+                <span id="legendY" class="inline-flex items-center gap-1.5 font-mono font-semibold text-emerald-700">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Guía en Y (ubicación)
+                </span>
+              </div>
+              <span class="text-[11px] text-slate-500">Sin valores numéricos en ejes</span>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Planteamiento, Entrada y Retroalimentación -->
+          <div class="lg:col-span-5 space-y-4">
+
+            <!-- Tarjeta de planteamiento -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+                Planteamiento del problema
+              </div>
+              <p id="problemStatement" class="text-sm text-slate-700 leading-relaxed"></p>
+
+              <!-- Datos del vector en Rondas 1-4 -->
+              <div id="decompDataBox" class="mt-4 grid grid-cols-2 gap-3">
+                <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Módulo</div>
+                  <div id="givenMagnitude" class="text-lg font-mono font-extrabold text-amber-950 mt-0.5"></div>
+                </div>
+                <div class="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-800">Ángulo (+X)</div>
+                  <div id="givenAngle" class="text-lg font-mono font-extrabold text-indigo-950 mt-0.5"></div>
+                </div>
+              </div>
+
+              <!-- Datos de componentes en Ronda 5 -->
+              <div id="compDataBox" class="hidden mt-4 grid grid-cols-2 gap-3">
+                <div class="rounded-xl bg-blue-50/80 border border-blue-200 p-3">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-800">Componente X</div>
+                  <div id="givenAx" class="text-lg font-mono font-extrabold text-blue-950 mt-0.5"></div>
+                </div>
+                <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Componente Y</div>
+                  <div id="givenAy" class="text-lg font-mono font-extrabold text-emerald-950 mt-0.5"></div>
+                </div>
+              </div>
+
+              <!-- Recordatorio de fórmulas con MathJax -->
+              <div id="formulaHint" class="mt-4 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700"></div>
+            </div>
+
+            <!-- Tarjeta de respuesta del estudiante -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+              <div id="inputError" class="hidden mb-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-3.5 py-2.5 text-xs font-semibold"></div>
+
+              <form id="answerForm" class="space-y-4" novalidate>
+                <!-- Campos para Rondas 1 a 4 -->
+                <div id="decompInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label id="labelCompX" for="inputCompX" class="block text-xs font-bold uppercase tracking-wider text-blue-800 mb-1">
+                      Componente en X (10 pts)
+                    </label>
+                    <input
+                      id="inputCompX"
+                      type="text"
+                      inputmode="decimal"
+                      placeholder="Ej.: -4.33 o 6.0"
+                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                    />
+                  </div>
+                  <div>
+                    <label id="labelCompY" for="inputCompY" class="block text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">
+                      Componente en Y (10 pts)
+                    </label>
+                    <input
+                      id="inputCompY"
+                      type="text"
+                      inputmode="decimal"
+                      placeholder="Ej.: 2.50 o -3.0"
+                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                    />
+                  </div>
+                </div>
+
+                <!-- Campos para Ronda 5 (Composición) -->
+                <div id="compInputs" class="hidden grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label id="labelMod" for="inputMod" class="block text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">
+                      Módulo resultante (10 pts)
+                    </label>
+                    <input
+                      id="inputMod"
+                      type="text"
+                      inputmode="decimal"
+                      placeholder="Ej.: 10.00"
+                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600"
+                    />
+                  </div>
+                  <div>
+                    <label for="inputAngle" class="block text-xs font-bold uppercase tracking-wider text-indigo-800 mb-1">
+                      Ángulo en grados 0°–360° (10 pts)
+                    </label>
+                    <input
+                      id="inputAngle"
+                      type="text"
+                      inputmode="decimal"
+                      placeholder="Ej.: 53.13 o 143.13"
+                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                    />
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  <button
+                    type="submit"
+                    id="btnSubmitRound"
+                    class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm py-3 px-5 shadow-sm transition cursor-pointer"
+                  >
+                    Calificar ronda
+                  </button>
+                  <button
+                    type="button"
+                    id="btnNextRound"
+                    class="hidden w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3 px-5 shadow-sm transition cursor-pointer"
+                  >
+                    Siguiente ronda
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Tarjeta de retroalimentación tras calificar -->
+            <div id="feedbackCard" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="feedbackTitle" class="text-base font-extrabold text-slate-900"></h3>
+                <span id="feedbackPoints" class="text-sm font-mono font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800"></span>
+              </div>
+              <div id="feedbackDetails" class="text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed"></div>
+              <div id="feedbackMath" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs sm:text-sm text-slate-800 overflow-x-auto"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- PANTALLA 3: RESULTADOS PARA CAPTURA DE PANTALLA                      -->
+      <!-- ===================================================================== -->
+      <section id="screenResults" class="hidden max-w-4xl mx-auto">
+        <div id="captureCard" class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+
+          <!-- Encabezado de reporte -->
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                Reporte Oficial de Partida • Listo para Captura
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                Resultados — Propulsores Vectoriales
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Física • 3.º de Secundaria • Evaluación sobre 100 puntos
+              </p>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl px-5 py-3.5 text-right min-w-[160px]">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Puntaje Final</div>
+              <div id="finalTotalScore" class="text-3xl font-mono font-extrabold text-emerald-400 mt-0.5">0 / 100</div>
+              <div id="finalLevelBadge" class="text-xs font-semibold text-blue-300 mt-1"></div>
+            </div>
+          </div>
+
+          <!-- Datos del estudiante -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Estudiante</div>
+              <div id="resStudentName" class="text-sm font-bold text-slate-900 mt-0.5"></div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Curso / Paralelo</div>
+              <div id="resStudentCourse" class="text-sm font-bold text-slate-900 mt-0.5"></div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Semilla / Código</div>
+              <div id="resSeed" class="text-sm font-mono font-bold text-blue-700 mt-0.5"></div>
+            </div>
+          </div>
+
+          <!-- Tabla desglose de rondas -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3.5 font-bold">Ronda</th>
+                  <th class="py-2.5 px-3.5 font-bold">Tipo</th>
+                  <th class="py-2.5 px-3.5 font-bold">Tu respuesta</th>
+                  <th class="py-2.5 px-3.5 font-bold">Valor exacto</th>
+                  <th class="py-2.5 px-3.5 font-bold text-right">Puntaje</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <!-- Resumen conceptual -->
+          <div id="finalSummaryMath" class="rounded-xl bg-blue-50/70 border border-blue-200 p-4 text-xs sm:text-sm text-slate-800"></div>
+
+          <!-- Botones de acción (no se imprimen) -->
+          <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button
+              type="button"
+              id="btnPrintReport"
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm px-4 py-2.5 transition cursor-pointer"
+            >
+              Imprimir / Guardar PDF
+            </button>
+            <button
+              type="button"
+              id="btnPlayAgain"
+              class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-2.5 shadow-sm transition cursor-pointer"
+            >
+              Nueva partida (nuevos ejercicios)
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PROPULSORES VECTORIALES — JUEGO DE DESCOMPOSICIÓN VECTORIAL (3.º SEC.)
+     * Sin uso de localStorage. 4 rondas de descomposición (20 pts c/u = 80 pts)
+     * + 1 ronda final de composición/comprobación (20 pts) = 100 pts totales.
+     * =========================================================================
+     */
+
+    // Estado de la aplicación en memoria (sin localStorage)
+    const state = {
+      student: {
+        name: '',
+        course: '',
+        seed: ''
+      },
+      rng: null,
+      rounds: [],
+      currentRoundIndex: 0,
+      totalScore: 0,
+      canvas: null,
+      ctx: null,
+      cssWidth: 600,
+      cssHeight: 380
+    };
+
+    const TOLERANCE = 0.25; // Tolerancia numérica aceptada en unidades o grados
+
+    // -------------------------------------------------------------------------
+    // Generador pseudoaleatorio determinístico por semilla (Mulberry32)
+    // -------------------------------------------------------------------------
+    function hashSeedString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createRng(seedStr) {
+      let a = hashSeedString(seedStr) || 0x9e3779b9;
+      return function nextRandom() {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function generateRandomSeed() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'VEC-';
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(state.rng() * (max - min + 1)) + min;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(state.rng() * arr.length)];
+    }
+
+    function parseDecimalInput(raw) {
+      if (typeof raw !== 'string') return NaN;
+      const cleaned = raw.trim().replace(',', '.');
+      if (cleaned === '' || cleaned === '-' || cleaned === '+') return NaN;
+      const val = Number(cleaned);
+      return Number.isFinite(val) ? val : NaN;
+    }
+
+    function round2(num) {
+      return Math.round((num + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatNum(num) {
+      const r = round2(num);
+      return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function degToRad(deg) {
+      return (deg * Math.PI) / 180;
+    }
+
+    function radToDeg(rad) {
+      const deg = (rad * 180) / Math.PI;
+      return ((deg % 360) + 360) % 360;
+    }
+
+    // -------------------------------------------------------------------------
+    // Generación de las 5 rondas variadas según la semilla del estudiante
+    // -------------------------------------------------------------------------
+    function buildRounds(seedStr) {
+      state.rng = createRng(seedStr);
+
+      // Conjuntos de ángulos notables y variados por cuadrante para 3.º secundaria
+      const anglePool = [
+        30, 37, 45, 53, 60,           // Cuadrante I
+        120, 127, 135, 143, 150,      // Cuadrante II
+        210, 217, 225, 233, 240,      // Cuadrante III
+        300, 307, 315, 323, 330       // Cuadrante IV
+      ];
+
+      // Garantizamos variedad de cuadrantes en las 4 rondas de descomposición
+      const quadrantsOrder = [1, 2, 3, 4];
+      for (let i = quadrantsOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(state.rng() * (i + 1));
+        [quadrantsOrder[i], quadrantsOrder[j]] = [quadrantsOrder[j], quadrantsOrder[i]];
+      }
+
+      const problemTypes = [
+        { kind: 'force', symbol: 'F', unit: 'N', name: 'Fuerza aplicada' },
+        { kind: 'velocity', symbol: 'v', unit: 'm/s', name: 'Velocidad' },
+        { kind: 'displacement', symbol: 'd', unit: 'm', name: 'Desplazamiento' }
+      ];
+
+      const rounds = [];
+
+      for (let r = 0; r < 4; r++) {
+        const q = quadrantsOrder[r];
+        const minDeg = (q - 1) * 90 + 1;
+        const maxDeg = q * 90 - 1;
+        const candidates = anglePool.filter((a) => a >= minDeg && a <= maxDeg);
+        const angleDeg = candidates.length > 0 ? pickRandom(candidates) : randInt((q - 1) * 90 + 15, q * 90 - 15);
+
+        // Si el ángulo es múltiplo de 37° o 53°, usamos múltiplos de 5 para facilitar cálculos exactos
+        const isTriang345 = (angleDeg % 90 === 37) || (angleDeg % 90 === 53);
+        const magnitude = isTriang345 ? pickRandom([5, 10, 15]) : pickRandom([6, 8, 10, 12, 14]);
+
+        const pType = problemTypes[r % problemTypes.length];
+        const rad = degToRad(angleDeg);
+        const compX = round2(magnitude * Math.cos(rad));
+        const compY = round2(magnitude * Math.sin(rad));
+
+        rounds.push({
+          roundNumber: r + 1,
+          type: 'decomposition',
+          typeLabel: 'Descomposición',
+          kind: pType.kind,
+          symbol: pType.symbol,
+          unit: pType.unit,
+          kindName: pType.name,
+          magnitude,
+          angleDeg,
+          compX,
+          compY,
+          answered: false,
+          scoreEarned: 0,
+          ptsX: 0,
+          ptsY: 0,
+          userX: null,
+          userY: null
+        });
+      }
+
+      // Ronda 5: Composición vectorial (20 puntos: 10 pts módulo + 10 pts ángulo)
+      const compTriples = [
+        { ax: 6, ay: 8, mod: 10, ang: 53.13, unit: 'N', sym: 'R', label: 'Fuerzas perpendiculares' },
+        { ax: -6, ay: 8, mod: 10, ang: 126.87, unit: 'N', sym: 'R', label: 'Fuerzas en Cuadrante II' },
+        { ax: -8, ay: -6, mod: 10, ang: 216.87, unit: 'm/s', sym: 'v', label: 'Velocidades en Cuadrante III' },
+        { ax: 8, ay: -6, mod: 10, ang: 323.13, unit: 'm', sym: 'd', label: 'Desplazamientos en Cuadrante IV' },
+        { ax: 9, ay: 12, mod: 15, ang: 53.13, unit: 'N', sym: 'R', label: 'Resultante de propulsores' },
+        { ax: -12, ay: 9, mod: 15, ang: 143.13, unit: 'm/s', sym: 'v', label: 'Velocidad resultante' }
+      ];
+      const chosenComp = pickRandom(compTriples);
+
+      rounds.push({
+        roundNumber: 5,
+        type: 'composition',
+        typeLabel: 'Composición',
+        kind: 'resultant',
+        symbol: chosenComp.sym,
+        unit: chosenComp.unit,
+        kindName: chosenComp.label,
+        ax: chosenComp.ax,
+        ay: chosenComp.ay,
+        targetMod: chosenComp.mod,
+        targetAngle: chosenComp.ang,
+        answered: false,
+        scoreEarned: 0,
+        ptsMod: 0,
+        ptsAng: 0,
+        userMod: null,
+        userAng: null
+      });
+
+      return rounds;
+    }
+
+    // -------------------------------------------------------------------------
+    // Renderizado seguro de MathJax
+    // -------------------------------------------------------------------------
+    function typesetMath(targetElements) {
+      if (!window.MathJax || typeof window.MathJax.typesetPromise !== 'function') return;
+      const list = Array.isArray(targetElements) ? targetElements : [targetElements];
+      const valid = list.filter(Boolean);
+      if (valid.length === 0) return;
+
+      window.MathJax.typesetPromise(valid).catch((err) => {
+        console.warn('MathJax typeset aviso:', err);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Canvas 2D Responsivo y Dibujo del Plano Cartesiano
+    // -------------------------------------------------------------------------
+    function initCanvas() {
+      const canvas = document.getElementById('vectorCanvas');
+      if (!canvas) return;
+      state.canvas = canvas;
+      state.ctx = canvas.getContext('2d');
+      resizeCanvas();
+    }
+
+    function resizeCanvas() {
+      if (!state.canvas || !state.ctx) return;
+      const parent = state.canvas.parentElement;
+      if (!parent) return;
+
+      const rect = parent.getBoundingClientRect();
+      const width = Math.max(260, Math.floor(rect.width));
+      const height = Math.max(220, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      state.cssWidth = width;
+      state.cssHeight = height;
+
+      // Reinicia transformación de manera limpia para evitar escalados acumulativos
+      state.canvas.width = Math.floor(width * dpr);
+      state.canvas.height = Math.floor(height * dpr);
+      state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      drawScene();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth, dashed, headLen) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (dashed) {
+        ctx.setLineDash([6, 5]);
+      } else {
+        ctx.setLineDash([]);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len > 4) {
+        const angle = Math.atan2(dy, dx);
+        const h = headLen || 11;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - h * Math.cos(angle - Math.PI / 6), y2 - h * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - h * Math.cos(angle + Math.PI / 6), y2 - h * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawScene() {
+      const ctx = state.ctx;
+      const w = state.cssWidth;
+      const h = state.cssHeight;
+      if (!ctx || w <= 0 || h <= 0) return;
+
+      const stage = state.rounds[state.currentRoundIndex];
+      ctx.clearRect(0, 0, w, h);
+
+      // Fondo limpio del plano
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      // Rango de unidades visibles en el plano (-16 a 16)
+      const rangeUnits = 16;
+      const usableHalf = Math.min(w, h) * 0.42;
+      const scale = usableHalf / rangeUnits;
+      const ox = w / 2;
+      const oy = h / 2;
+
+      const toPx = (ux, uy) => ({
+        x: ox + ux * scale,
+        y: oy - uy * scale
+      });
+
+      // Cuadrícula secundaria (cada 2 unidades)
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let g = -rangeUnits; g <= rangeUnits; g += 2) {
+        if (g === 0) continue;
+        const p = toPx(g, g);
+        if (p.x >= 0 && p.x <= w) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, 0);
+          ctx.lineTo(p.x, h);
+          ctx.stroke();
+        }
+        if (p.y >= 0 && p.y <= h) {
+          ctx.beginPath();
+          ctx.moveTo(0, p.y);
+          ctx.lineTo(w, p.y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Marcas cortas de división sin etiquetas numéricas para no revelar valores
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      for (let g = -rangeUnits; g <= rangeUnits; g += 2) {
+        if (g === 0) continue;
+        const px = ox + g * scale;
+        if (px > 8 && px < w - 8) {
+          ctx.beginPath();
+          ctx.moveTo(px, oy - 3);
+          ctx.lineTo(px, oy + 3);
+          ctx.stroke();
+        }
+        const py = oy - g * scale;
+        if (py > 8 && py < h - 8) {
+          ctx.beginPath();
+          ctx.moveTo(ox - 3, py);
+          ctx.lineTo(ox + 3, py);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Ejes cartesianos principales X e Y
+      drawArrow(ctx, 12, oy, w - 12, oy, '#334155', 1.8, false, 9);
+      drawArrow(ctx, ox, h - 12, ox, 12, '#334155', 1.8, false, 9);
+
+      ctx.save();
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('+X', w - 28, oy - 10);
+      ctx.fillText('+Y', ox + 10, 20);
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('O', ox + 8, oy + 14);
+      ctx.restore();
+
+      if (!stage) return;
+
+      if (stage.type === 'decomposition') {
+        const tip = toPx(stage.compX, stage.compY);
+        const tipX = toPx(stage.compX, 0);
+        const tipY = toPx(0, stage.compY);
+
+        // Arco de ángulo desde +X
+        const arcRadius = Math.min(34, scale * 3.2);
+        const endAngleCanvas = -degToRad(stage.angleDeg);
+        ctx.save();
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(ox, oy, arcRadius, 0, endAngleCanvas, stage.angleDeg > 0);
+        ctx.stroke();
+
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#4338ca';
+        const labelAngRad = -degToRad(stage.angleDeg / 2);
+        ctx.fillText(
+          `${stage.angleDeg}°`,
+          ox + (arcRadius + 12) * Math.cos(labelAngRad) - 10,
+          oy + (arcRadius + 12) * Math.sin(labelAngRad) + 4
+        );
+        ctx.restore();
+
+        // Líneas punteadas de proyección desde la punta del vector hacia los ejes X e Y
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = stage.answered ? '#475569' : '#94a3b8';
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.moveTo(tip.x, tip.y);
+        ctx.lineTo(tipX.x, tipX.y);
+        ctx.moveTo(tip.x, tip.y);
+        ctx.lineTo(tipY.x, tipY.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Vectores guía simbólicos sobre los ejes X e Y para ubicar la descomposición
+        // (sin valores numéricos antes de responder)
+        drawArrow(ctx, ox, oy, tipX.x, tipX.y, '#2563eb', 2.8, !stage.answered, 10);
+        drawArrow(ctx, ox, oy, tipY.x, tipY.y, '#059669', 2.8, !stage.answered, 10);
+
+        // Vector original planteado (ámbar)
+        drawArrow(ctx, ox, oy, tip.x, tip.y, '#d97706', 3.4, false, 12);
+
+        // Etiqueta del vector original
+        ctx.save();
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#92400e';
+        const offsetX = stage.compX >= 0 ? 8 : -78;
+        const offsetY = stage.compY >= 0 ? -10 : 16;
+        ctx.fillText(
+          `${stage.symbol}=${stage.magnitude}${stage.unit}`,
+          Math.min(Math.max(tip.x + offsetX, 12), w - 95),
+          Math.min(Math.max(tip.y + offsetY, 18), h - 14)
+        );
+
+        // Etiquetas simbólicas en los ejes antes de responder; numéricas después de calificar
+        if (!stage.answered) {
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#1d4ed8';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = stage.compY >= 0 ? 'top' : 'bottom';
+          ctx.fillText(
+            `${stage.symbol}_x`,
+            (ox + tipX.x) / 2,
+            tipX.y + (stage.compY >= 0 ? 7 : -7)
+          );
+
+          ctx.fillStyle = '#047857';
+          ctx.textAlign = stage.compX >= 0 ? 'right' : 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(
+            `${stage.symbol}_y`,
+            tipY.x + (stage.compX >= 0 ? -8 : 8),
+            (oy + tipY.y) / 2
+          );
+        } else {
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#1d4ed8';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = stage.compY >= 0 ? 'top' : 'bottom';
+          ctx.fillText(
+            `${stage.symbol}x = ${formatNum(stage.compX)}`,
+            (ox + tipX.x) / 2,
+            tipX.y + (stage.compY >= 0 ? 7 : -7)
+          );
+
+          ctx.fillStyle = '#047857';
+          ctx.textAlign = stage.compX >= 0 ? 'right' : 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(
+            `${stage.symbol}y = ${formatNum(stage.compY)}`,
+            tipY.x + (stage.compX >= 0 ? -8 : 8),
+            (oy + tipY.y) / 2
+          );
+        }
+        ctx.restore();
+      } else if (stage.type === 'composition') {
+        const tipX = toPx(stage.ax, 0);
+        const tipY = toPx(0, stage.ay);
+        const tipR = toPx(stage.ax, stage.ay);
+
+        // Líneas punteadas cerrando el rectángulo de componentes
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tipX.x, tipX.y);
+        ctx.lineTo(tipR.x, tipR.y);
+        ctx.moveTo(tipY.x, tipY.y);
+        ctx.lineTo(tipR.x, tipR.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Vectores componentes dados (azules/verdes)
+        drawArrow(ctx, ox, oy, tipX.x, tipX.y, '#2563eb', 2.8, false, 10);
+        drawArrow(ctx, ox, oy, tipY.x, tipY.y, '#059669', 2.8, false, 10);
+
+        // Si ya respondió, dibuja el vector resultante
+        if (stage.answered) {
+          drawArrow(ctx, ox, oy, tipR.x, tipR.y, '#d97706', 3.4, false, 12);
+        }
+
+        ctx.save();
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillText(`Ax = ${stage.ax}`, (ox + tipX.x) / 2 - 18, tipX.y + (stage.ay >= 0 ? 16 : -10));
+
+        ctx.fillStyle = '#047857';
+        ctx.fillText(`Ay = ${stage.ay}`, tipY.x + (stage.ax >= 0 ? 8 : -54), (oy + tipY.y) / 2);
+
+        if (stage.answered) {
+          ctx.fillStyle = '#92400e';
+          ctx.fillText(
+            `${stage.symbol} = ${stage.targetMod} (${stage.targetAngle}°)`,
+            tipR.x + (stage.ax >= 0 ? 8 : -95),
+            tipR.y + (stage.ay >= 0 ? -10 : 16)
+          );
+        }
+        ctx.restore();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Actualización de la interfaz por ronda
+    // -------------------------------------------------------------------------
+    function renderRoundStepper() {
+      const container = document.getElementById('roundStepper');
+      if (!container) return;
+      container.innerHTML = '';
+
+      state.rounds.forEach((r, idx) => {
+        const isCurrent = idx === state.currentRoundIndex;
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+        if (r.answered) {
+          cls = r.scoreEarned === 20
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+            : r.scoreEarned > 0
+              ? 'bg-amber-50 text-amber-800 border-amber-300'
+              : 'bg-rose-50 text-rose-800 border-rose-300';
+        } else if (isCurrent) {
+          cls = 'bg-blue-600 text-white border-blue-700 shadow-2xs';
+        }
+
+        const el = document.createElement('div');
+        el.className = `rounded-xl border px-2.5 py-2 text-center transition ${cls}`;
+        el.innerHTML = `
+          <div class="text-[11px] font-mono font-bold">R${r.roundNumber}</div>
+          <div class="text-[10px] font-semibold truncate">${r.answered ? `${r.scoreEarned}/20 pts` : r.typeLabel}</div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function updateHeader() {
+      const current = state.rounds[state.currentRoundIndex];
+      document.getElementById('headerRound').textContent = current ? `${current.roundNumber} / 5` : '5 / 5';
+      document.getElementById('headerScore').textContent = `${state.totalScore} / 100`;
+      document.getElementById('headerSeed').textContent = state.student.seed;
+    }
+
+    function loadRound(index) {
+      state.currentRoundIndex = index;
+      const stage = state.rounds[index];
+      if (!stage) return;
+
+      updateHeader();
+      renderRoundStepper();
+
+      // Ocultar errores y retroalimentación previa
+      const inputError = document.getElementById('inputError');
+      inputError.classList.add('hidden');
+      inputError.textContent = '';
+
+      const feedbackCard = document.getElementById('feedbackCard');
+      feedbackCard.classList.add('hidden');
+
+      const btnSubmit = document.getElementById('btnSubmitRound');
+      const btnNext = document.getElementById('btnNextRound');
+      btnSubmit.classList.remove('hidden');
+      btnSubmit.disabled = false;
+      btnNext.classList.add('hidden');
+
+      const roundBadge = document.getElementById('roundBadge');
+      const roundTitle = document.getElementById('roundTitle');
+      const problemStatement = document.getElementById('problemStatement');
+      const decompDataBox = document.getElementById('decompDataBox');
+      const compDataBox = document.getElementById('compDataBox');
+      const decompInputs = document.getElementById('decompInputs');
+      const compInputs = document.getElementById('compInputs');
+      const formulaHint = document.getElementById('formulaHint');
+      const statusTag = document.getElementById('canvasStatusTag');
+      const legendX = document.getElementById('legendX');
+      const legendY = document.getElementById('legendY');
+
+      if (stage.type === 'decomposition') {
+        roundBadge.textContent = `Ronda ${stage.roundNumber} de 5 • Descomposición Vectorial`;
+        roundTitle.textContent = `Descompón el vector de ${stage.kindName.toLowerCase()}`;
+        problemStatement.innerHTML =
+          `Observa el vector <strong>$${stage.symbol}$</strong> en el plano cartesiano con módulo <strong>$${stage.magnitude}\\text{ ${stage.unit}}$</strong> y ángulo <strong>$${stage.angleDeg}^\\circ$</strong> medido desde el semieje $+X$. Escribe sus componentes ortogonales con su signo correspondiente.`;
+
+        decompDataBox.classList.remove('hidden');
+        compDataBox.classList.add('hidden');
+        decompInputs.classList.remove('hidden');
+        compInputs.classList.add('hidden');
+
+        document.getElementById('givenMagnitude').textContent = `${stage.magnitude} ${stage.unit}`;
+        document.getElementById('givenAngle').textContent = `${stage.angleDeg}°`;
+
+        document.getElementById('labelCompX').textContent = `Componente ${stage.symbol}x (10 pts)`;
+        document.getElementById('labelCompY').textContent = `Componente ${stage.symbol}y (10 pts)`;
+
+        const inpX = document.getElementById('inputCompX');
+        const inpY = document.getElementById('inputCompY');
+        inpX.value = '';
+        inpY.value = '';
+        inpX.disabled = false;
+        inpY.disabled = false;
+
+        formulaHint.innerHTML =
+          `Fórmulas: $${stage.symbol}_x = ${stage.symbol}\\cos(\\theta)$ &nbsp;|&nbsp; $${stage.symbol}_y = ${stage.symbol}\\sin(\\theta)$`;
+
+        statusTag.textContent = 'Guías X e Y visibles • Valores ocultos';
+        statusTag.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200';
+        legendX.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Guía ${stage.symbol}_x (ubicación)`;
+        legendY.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Guía ${stage.symbol}_y (ubicación)`;
+      } else {
+        roundBadge.textContent = `Ronda ${stage.roundNumber} de 5 • Composición y Comprobación`;
+        roundTitle.textContent = `Calcula el módulo y ángulo resultante (${stage.kindName})`;
+        problemStatement.innerHTML =
+          `A partir de las componentes ortogonales dadas en el plano, calcula el <strong>módulo resultante</strong> y el <strong>ángulo director</strong> en grados ($0^\\circ$ a $360^\\circ$) medido desde el semieje $+X$.`;
+
+        decompDataBox.classList.add('hidden');
+        compDataBox.classList.remove('hidden');
+        decompInputs.classList.add('hidden');
+        compInputs.classList.remove('hidden');
+
+        document.getElementById('givenAx').textContent = `${stage.ax} ${stage.unit}`;
+        document.getElementById('givenAy').textContent = `${stage.ay} ${stage.unit}`;
+        document.getElementById('labelMod').textContent = `Módulo |${stage.symbol}| (10 pts)`;
+
+        const inpMod = document.getElementById('inputMod');
+        const inpAng = document.getElementById('inputAngle');
+        inpMod.value = '';
+        inpAng.value = '';
+        inpMod.disabled = false;
+        inpAng.disabled = false;
+
+        formulaHint.innerHTML =
+          `Fórmulas: $|${stage.symbol}| = \\sqrt{A_x^2 + A_y^2}$ &nbsp;|&nbsp; $\\theta = \\operatorname{atan2}(A_y, A_x)$ (ajustado a $0^\\circ\\text{–}360^\\circ$)`;
+
+        statusTag.textContent = 'Componentes dadas • Calcula resultante';
+        statusTag.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200';
+        legendX.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Componente A_x`;
+        legendY.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Componente A_y`;
+      }
+
+      drawScene();
+      typesetMath([problemStatement, formulaHint]);
+    }
+
+    // -------------------------------------------------------------------------
+    // Calificación de la ronda actual
+    // -------------------------------------------------------------------------
+    function handleGradeRound(event) {
+      event.preventDefault();
+      const stage = state.rounds[state.currentRoundIndex];
+      if (!stage || stage.answered) return;
+
+      const inputError = document.getElementById('inputError');
+      inputError.classList.add('hidden');
+      inputError.textContent = '';
+
+      const feedbackCard = document.getElementById('feedbackCard');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackPoints = document.getElementById('feedbackPoints');
+      const feedbackDetails = document.getElementById('feedbackDetails');
+      const feedbackMath = document.getElementById('feedbackMath');
+
+      if (stage.type === 'decomposition') {
+        const ux = parseDecimalInput(document.getElementById('inputCompX').value);
+        const uy = parseDecimalInput(document.getElementById('inputCompY').value);
+
+        if (Number.isNaN(ux) || Number.isNaN(uy)) {
+          inputError.textContent = 'Ingresa valores numéricos válidos para ambas componentes (usa punto o coma decimal).';
+          inputError.classList.remove('hidden');
+          return;
+        }
+
+        const okX = Math.abs(ux - stage.compX) <= TOLERANCE;
+        const okY = Math.abs(uy - stage.compY) <= TOLERANCE;
+
+        stage.userX = round2(ux);
+        stage.userY = round2(uy);
+        stage.ptsX = okX ? 10 : 0;
+        stage.ptsY = okY ? 10 : 0;
+        stage.scoreEarned = stage.ptsX + stage.ptsY;
+        stage.answered = true;
+        state.totalScore += stage.scoreEarned;
+
+        document.getElementById('inputCompX').disabled = true;
+        document.getElementById('inputCompY').disabled = true;
+
+        feedbackTitle.textContent =
+          stage.scoreEarned === 20
+            ? '¡Excelente descomposición!'
+            : stage.scoreEarned > 0
+              ? 'Puntaje parcial obtenido'
+              : 'Revisa el signo y la proyección en los ejes';
+
+        feedbackPoints.textContent = `${stage.scoreEarned} / 20 pts`;
+        feedbackPoints.className = `text-sm font-mono font-extrabold px-3 py-1 rounded-full ${
+          stage.scoreEarned === 20
+            ? 'bg-emerald-100 text-emerald-800'
+            : stage.scoreEarned > 0
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-rose-100 text-rose-800'
+        }`;
+
+        feedbackDetails.innerHTML = `
+          <div>
+            <strong>Eje X (${stage.symbol}_x):</strong> tu respuesta fue <span class="font-mono">${formatNum(stage.userX)} ${stage.unit}</span> •
+            Valor exacto: <span class="font-mono font-bold text-blue-700">${formatNum(stage.compX)} ${stage.unit}</span>
+            <span class="ml-1 font-mono font-bold ${okX ? 'text-emerald-700' : 'text-rose-700'}">(${stage.ptsX}/10 pts)</span>
+          </div>
+          <div>
+            <strong>Eje Y (${stage.symbol}_y):</strong> tu respuesta fue <span class="font-mono">${formatNum(stage.userY)} ${stage.unit}</span> •
+            Valor exacto: <span class="font-mono font-bold text-emerald-700">${formatNum(stage.compY)} ${stage.unit}</span>
+            <span class="ml-1 font-mono font-bold ${okY ? 'text-emerald-700' : 'text-rose-700'}">(${stage.ptsY}/10 pts)</span>
+          </div>
+        `;
+
+        feedbackMath.innerHTML = `
+          <div>$${stage.symbol}_x = ${stage.magnitude}\\cos(${stage.angleDeg}^\\circ) = ${formatNum(stage.compX)}\\text{ ${stage.unit}}$</div>
+          <div class="mt-1">$${stage.symbol}_y = ${stage.magnitude}\\sin(${stage.angleDeg}^\\circ) = ${formatNum(stage.compY)}\\text{ ${stage.unit}}$</div>
+        `;
+
+        const statusTag = document.getElementById('canvasStatusTag');
+        statusTag.textContent = 'Valores revelados en el plano';
+        statusTag.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200';
+      } else {
+        const uMod = parseDecimalInput(document.getElementById('inputMod').value);
+        const uAng = parseDecimalInput(document.getElementById('inputAngle').value);
+
+        if (Number.isNaN(uMod) || Number.isNaN(uAng)) {
+          inputError.textContent = 'Ingresa valores numéricos válidos para el módulo y el ángulo en grados.';
+          inputError.classList.remove('hidden');
+          return;
+        }
+
+        const normUserAng = ((uAng % 360) + 360) % 360;
+        const diffAng = Math.min(
+          Math.abs(normUserAng - stage.targetAngle),
+          360 - Math.abs(normUserAng - stage.targetAngle)
+        );
+
+        const okMod = Math.abs(uMod - stage.targetMod) <= TOLERANCE;
+        const okAng = diffAng <= 0.6;
+
+        stage.userMod = round2(uMod);
+        stage.userAng = round2(uAng);
+        stage.ptsMod = okMod ? 10 : 0;
+        stage.ptsAng = okAng ? 10 : 0;
+        stage.scoreEarned = stage.ptsMod + stage.ptsAng;
+        stage.answered = true;
+        state.totalScore += stage.scoreEarned;
+
+        document.getElementById('inputMod').disabled = true;
+        document.getElementById('inputAngle').disabled = true;
+
+        feedbackTitle.textContent =
+          stage.scoreEarned === 20
+            ? '¡Composición vectorial correcta!'
+            : stage.scoreEarned > 0
+              ? 'Buen avance en la composición'
+              : 'Revisa el teorema de Pitágoras y el cuadrante del ángulo';
+
+        feedbackPoints.textContent = `${stage.scoreEarned} / 20 pts`;
+        feedbackPoints.className = `text-sm font-mono font-extrabold px-3 py-1 rounded-full ${
+          stage.scoreEarned === 20
+            ? 'bg-emerald-100 text-emerald-800'
+            : stage.scoreEarned > 0
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-rose-100 text-rose-800'
+        }`;
+
+        feedbackDetails.innerHTML = `
+          <div>
+            <strong>Módulo:</strong> tu respuesta fue <span class="font-mono">${formatNum(stage.userMod)} ${stage.unit}</span> •
+            Valor exacto: <span class="font-mono font-bold text-amber-700">${formatNum(stage.targetMod)} ${stage.unit}</span>
+            <span class="ml-1 font-mono font-bold ${okMod ? 'text-emerald-700' : 'text-rose-700'}">(${stage.ptsMod}/10 pts)</span>
+          </div>
+          <div>
+            <strong>Ángulo:</strong> tu respuesta fue <span class="font-mono">${formatNum(stage.userAng)}°</span> •
+            Valor exacto: <span class="font-mono font-bold text-indigo-700">${formatNum(stage.targetAngle)}°</span>
+            <span class="ml-1 font-mono font-bold ${okAng ? 'text-emerald-700' : 'text-rose-700'}">(${stage.ptsAng}/10 pts)</span>
+          </div>
+        `;
+
+        feedbackMath.innerHTML = `
+          <div>$|${stage.symbol}| = \\sqrt{(${stage.ax})^2 + (${stage.ay})^2} = ${formatNum(stage.targetMod)}\\text{ ${stage.unit}}$</div>
+          <div class="mt-1">$\\theta = ${formatNum(stage.targetAngle)}^\\circ$ (medido desde $+X$)</div>
+        `;
+      }
+
+      document.getElementById('btnSubmitRound').classList.add('hidden');
+      const btnNext = document.getElementById('btnNextRound');
+      btnNext.textContent = state.currentRoundIndex < state.rounds.length - 1
+        ? 'Siguiente ronda'
+        : 'Ver pantalla de resultados';
+      btnNext.classList.remove('hidden');
+
+      feedbackCard.classList.remove('hidden');
+      updateHeader();
+      renderRoundStepper();
+      drawScene();
+      typesetMath([feedbackCard]);
+    }
+
+    // -------------------------------------------------------------------------
+    // Pantalla final de resultados para captura
+    // -------------------------------------------------------------------------
+    function showResultsScreen() {
+      document.getElementById('screenGame').classList.add('hidden');
+      document.getElementById('screenResults').classList.remove('hidden');
+
+      document.getElementById('resStudentName').textContent = state.student.name;
+      document.getElementById('resStudentCourse').textContent = state.student.course;
+      document.getElementById('resSeed').textContent = state.student.seed;
+      document.getElementById('finalTotalScore').textContent = `${state.totalScore} / 100`;
+
+      let levelText = 'En inicio — Practica signos y trigonometría básica';
+      if (state.totalScore >= 90) {
+        levelText = 'Dominio sobresaliente en vectores';
+      } else if (state.totalScore >= 70) {
+        levelText = 'Buen dominio — Sólida comprensión';
+      } else if (state.totalScore >= 50) {
+        levelText = 'Nivel aceptable — Refuerza cuadrantes';
+      }
+      document.getElementById('finalLevelBadge').textContent = levelText;
+
+      const tbody = document.getElementById('resultsTableBody');
+      tbody.innerHTML = '';
+
+      state.rounds.forEach((r) => {
+        const tr = document.createElement('tr');
+        if (r.type === 'decomposition') {
+          tr.innerHTML = `
+            <td class="py-2.5 px-3.5 font-mono font-bold">Ronda ${r.roundNumber}</td>
+            <td class="py-2.5 px-3.5">Descomposición (${r.symbol}, ${r.angleDeg}°)</td>
+            <td class="py-2.5 px-3.5 font-mono">${r.symbol}x=${formatNum(r.userX)}, ${r.symbol}y=${formatNum(r.userY)}</td>
+            <td class="py-2.5 px-3.5 font-mono font-semibold">${r.symbol}x=${formatNum(r.compX)}, ${r.symbol}y=${formatNum(r.compY)}</td>
+            <td class="py-2.5 px-3.5 font-mono font-extrabold text-right">${r.scoreEarned} / 20</td>
+          `;
+        } else {
+          tr.innerHTML = `
+            <td class="py-2.5 px-3.5 font-mono font-bold">Ronda ${r.roundNumber}</td>
+            <td class="py-2.5 px-3.5">Composición (${r.ax}, ${r.ay})</td>
+            <td class="py-2.5 px-3.5 font-mono">|${r.symbol}|=${formatNum(r.userMod)}, θ=${formatNum(r.userAng)}°</td>
+            <td class="py-2.5 px-3.5 font-mono font-semibold">|${r.symbol}|=${formatNum(r.targetMod)}, θ=${formatNum(r.targetAngle)}°</td>
+            <td class="py-2.5 px-3.5 font-mono font-extrabold text-right">${r.scoreEarned} / 20</td>
+          `;
+        }
+        tbody.appendChild(tr);
+      });
+
+      const finalMath = document.getElementById('finalSummaryMath');
+      finalMath.innerHTML = `
+        <strong>Resumen conceptual:</strong> En descomposición se cumple $V_x = V\\cos\\theta$ y $V_y = V\\sin\\theta$ con signos según el cuadrante; en composición se aplica $|\\vec{R}| = \\sqrt{R_x^2 + R_y^2}$ y la dirección respecto al semieje $+X$.
+      `;
+      typesetMath([finalMath]);
+    }
+
+    // -------------------------------------------------------------------------
+    // Inicio y reinicio de partida
+    // -------------------------------------------------------------------------
+    function startGameWithStudent(name, course, seedInput) {
+      const cleanSeed = (seedInput || '').trim() || generateRandomSeed();
+      state.student = {
+        name: name.trim(),
+        course: course.trim(),
+        seed: cleanSeed
+      };
+      state.rounds = buildRounds(cleanSeed);
+      state.currentRoundIndex = 0;
+      state.totalScore = 0;
+
+      document.getElementById('screenRegistration').classList.add('hidden');
+      document.getElementById('screenResults').classList.add('hidden');
+      document.getElementById('screenGame').classList.remove('hidden');
+      document.getElementById('headerStats').classList.remove('hidden');
+      document.getElementById('headerStats').classList.add('flex');
+
+      initCanvas();
+      loadRound(0);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const regForm = document.getElementById('registrationForm');
+      const regError = document.getElementById('regError');
+      const btnRandomSeed = document.getElementById('btnRandomSeed');
+      const answerForm = document.getElementById('answerForm');
+      const btnNextRound = document.getElementById('btnNextRound');
+      const btnPlayAgain = document.getElementById('btnPlayAgain');
+      const btnPrintReport = document.getElementById('btnPrintReport');
+
+      btnRandomSeed.addEventListener('click', () => {
+        document.getElementById('gameSeed').value = generateRandomSeed();
+      });
+
+      regForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById('studentName').value.trim();
+        const courseVal = document.getElementById('studentCourse').value.trim();
+        const seedVal = document.getElementById('gameSeed').value.trim();
+
+        if (!nameVal) {
+          regError.textContent = 'Por favor, ingresa tu nombre completo para comenzar.';
+          regError.classList.remove('hidden');
+          return;
+        }
+        if (!courseVal) {
+          regError.textContent = 'Por favor, ingresa tu curso o paralelo.';
+          regError.classList.remove('hidden');
+          return;
+        }
+
+        regError.classList.add('hidden');
+        startGameWithStudent(nameVal, courseVal, seedVal);
+      });
+
+      answerForm.addEventListener('submit', handleGradeRound);
+
+      btnNextRound.addEventListener('click', () => {
+        if (state.currentRoundIndex < state.rounds.length - 1) {
+          loadRound(state.currentRoundIndex + 1);
+        } else {
+          showResultsScreen();
+        }
+      });
+
+      btnPlayAgain.addEventListener('click', () => {
+        const newSeed = generateRandomSeed();
+        document.getElementById('gameSeed').value = newSeed;
+        startGameWithStudent(state.student.name, state.student.course, newSeed);
+      });
+
+      btnPrintReport.addEventListener('click', () => {
+        window.print();
+      });
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('screenGame').classList.contains('hidden')) {
+          resizeCanvas();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
